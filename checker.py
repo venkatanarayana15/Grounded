@@ -15,6 +15,8 @@ import re
 import sys
 from dataclasses import asdict, dataclass
 
+from embeddings import TfidfEmbedder, cosine
+
 STOPWORDS = {
     "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
     "to", "of", "in", "on", "at", "for", "with", "by", "and", "or", "but",
@@ -105,14 +107,18 @@ def check_claim(claim: str, reference_sentences: list[str], reference_text: str)
     if not claim_words:
         return ClaimVerdict(claim, "UNSUPPORTED", 0.0, None, "No checkable content words.")
 
+    embedder = TfidfEmbedder(reference_sentences)
+    claim_vec = embedder.embed(claim)
     best_sentence, best_overlap = None, 0.0
     for sentence in reference_sentences:
         ref_words = content_words(sentence)
         if not ref_words:
             continue
         overlap = len(claim_words & ref_words) / len(claim_words)
-        if overlap > best_overlap:
-            best_sentence, best_overlap = sentence, overlap
+        # Blend exact overlap with TF-IDF embedding cosine (paraphrase help).
+        blended = 0.7 * overlap + 0.3 * cosine(claim_vec, embedder.embed(sentence))
+        if blended > best_overlap:
+            best_sentence, best_overlap = sentence, blended
 
     claim_numbers = numbers_in(claim)
     ref_numbers = numbers_in(reference_text)

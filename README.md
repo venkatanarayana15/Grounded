@@ -71,3 +71,11 @@ Measure it: `python evaluate.py` runs 10 hand-labelled cases
 (supported / unsupported / needs-a-closer-look, including contradiction
 and off-topic) and reports accuracy. This is a small synthetic set, not a
 real-world accuracy claim.
+
+## Embeddings
+
+`embeddings.py` builds lightweight TF-IDF embedding vectors (word + character
+n-grams, IDF-weighted, cosine similarity) with no model download or paid API.
+The checker blends embedding cosine (30%) with exact content-word overlap
+(70%), so paraphrased claims score closer to their evidence while invented
+numbers and contradictions are still flagged by the rule layer.
