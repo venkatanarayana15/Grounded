@@ -21,14 +21,14 @@ def test_unsupported_example():
     assert "UNSUPPORTED" in result
 
 
-def test_partial_example():
+def test_in_between_example():
     result = verdicts("answer_partial.txt")
-    assert result[0] in ("PARTIAL", "SUPPORTED")
+    assert result[0] in ("NEEDS_A_CLOSER_LOOK", "SUPPORTED")
     assert result[0] != "UNSUPPORTED"
 
 
 if __name__ == "__main__":
     test_supported_example()
     test_unsupported_example()
-    test_partial_example()
+    test_in_between_example()
     print("All tests passed.")

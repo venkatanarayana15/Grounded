@@ -3,7 +3,7 @@
 
 Takes a reference/policy text and an AI answer, splits the answer into
 claims (sentences), and verdicts each claim against the reference:
-SUPPORTED / PARTIAL / UNSUPPORTED, with the best-matching evidence snippet.
+SUPPORTED / NEEDS_A_CLOSER_LOOK / UNSUPPORTED, with the best-matching evidence snippet.
 
 No paid API, no external dependencies. Standard library only.
 """
@@ -31,7 +31,7 @@ NEGATIONS = {"not", "no", "never", "none", "cannot", "can't", "won't", "n't"}
 @dataclass
 class ClaimVerdict:
     claim: str
-    verdict: str  # SUPPORTED | PARTIAL | UNSUPPORTED
+    verdict: str  # SUPPORTED | NEEDS_A_CLOSER_LOOK | UNSUPPORTED
     score: float
     evidence: str | None
     reason: str
@@ -96,14 +96,14 @@ def check_claim(claim: str, reference_sentences: list[str], reference_text: str)
     # Negation flip vs best evidence: likely contradiction.
     if best_sentence and has_negation(claim) != has_negation(best_sentence) and best_overlap >= 0.5:
         return ClaimVerdict(
-            claim, "PARTIAL", round(best_overlap, 3), best_sentence,
+            claim, "NEEDS_A_CLOSER_LOOK", round(best_overlap, 3), best_sentence,
             "Wording matches evidence but negation differs; needs human check.",
         )
 
     if best_overlap >= 0.65 and not missing_numbers:
         verdict, reason = "SUPPORTED", "Most content words and all numbers appear in evidence."
     elif best_overlap >= 0.35:
-        verdict, reason = "PARTIAL", "Some content matches evidence; rest is unverified."
+        verdict, reason = "NEEDS_A_CLOSER_LOOK", "Some content matches evidence; rest is unverified."
     else:
         verdict, reason = "UNSUPPORTED", "Little or no overlap with reference."
 

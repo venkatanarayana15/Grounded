@@ -2,7 +2,7 @@
 
 A small deterministic checker: given a reference/policy document and an AI
 answer, it splits the answer into claims and verdicts each claim as
-**SUPPORTED**, **PARTIAL**, or **UNSUPPORTED**, with the best-matching
+**SUPPORTED**, **NEEDS_A_CLOSER_LOOK**, or **UNSUPPORTED**, with the best-matching
 evidence snippet from the reference.
 
 No paid API. The core checker is Python standard library only.
@@ -40,9 +40,9 @@ API: `POST /api/check` with `{"reference": "...", "answer": "..."}`.
 2. For each claim, score content-word overlap against every reference sentence.
 3. Numbers/dates in a claim that do not appear in the reference flag it
    UNSUPPORTED even if surrounding words match.
-4. Negation mismatch against the best evidence downgrades to PARTIAL for
+4. Negation mismatch against the best evidence downgrades to NEEDS_A_CLOSER_LOOK for
    human review.
-5. Thresholds: overlap >= 0.65 SUPPORTED, >= 0.35 PARTIAL, else UNSUPPORTED.
+5. Thresholds: overlap >= 0.65 SUPPORTED, >= 0.35 NEEDS_A_CLOSER_LOOK, else UNSUPPORTED.
 
 ## Examples
 

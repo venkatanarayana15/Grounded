@@ -46,7 +46,7 @@ PAGE = """<!doctype html>
   .badge {{ display:inline-block; padding:3px 10px; border-radius:999px;
            font-size:.78rem; font-weight:800; letter-spacing:.04em; }}
   .SUPPORTED {{ background:#14532d; color:#86efac; }}
-  .PARTIAL {{ background:#713f12; color:#fde68a; }}
+  .NEEDS_A_CLOSER_LOOK {{ background:#713f12; color:#fde68a; }}
   .UNSUPPORTED {{ background:#7f1d1d; color:#fca5a5; }}
   .score {{ color:#94a3b8; font-size:.85rem; margin-left:8px; }}
   .claim {{ margin:10px 0 6px; line-height:1.55; }}
@@ -56,7 +56,7 @@ PAGE = """<!doctype html>
 </style></head><body><div class="wrap">
 <h1>Grounded or not</h1>
 <p class="sub">Paste a reference / policy document and an AI answer.
-Each claim in the answer gets a verdict — supported, partial, or unsupported —
+Each claim in the answer gets a verdict — supported, needs-a-closer-look, or unsupported —
 with evidence from the reference. Deterministic, no paid API.</p>
 <form method="post">
   <div class="grid">
