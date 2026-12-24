@@ -93,11 +93,7 @@ PAGE = """<!doctype html>
 </style></head><body><div class="wrap">
 <div class="topbar"><div class="brand">Grounded<span>OrNot</span></div>
 <div class="nav"><a href="https://github.com/venkatanarayana15/Grounded">GitHub</a><a href="/health">Health</a></div>
-<p class="sub" style="margin:14px 0 0">Verdicts:
-<span class="badge SUPPORTED">SUPPORTED</span>
-<span class="badge NEEDS_A_CLOSER_LOOK">NEEDS A CLOSER LOOK</span>
-<span class="badge UNSUPPORTED">UNSUPPORTED</span>
-· evidence for every claim · omitted facts flagged</p></div>
+</div>
 <div class="hero"><h1>Grounded or not</h1>
 <p class="sub">A support AI answers customers from a policy document — but sometimes adds
 things the document never said. This checker takes the <b>reference document</b> and the
