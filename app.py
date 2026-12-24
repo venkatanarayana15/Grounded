@@ -19,6 +19,15 @@ EXAMPLE_ANSWER = (
     "You can also get a refund within 90 days and 500 rupees store credit."
 )
 
+
+SAMPLES = {
+    "supported": "You may request a full refund within 30 days of purchase. Refunds are processed to the original payment method within 7 business days.",
+    "unsupported": "You can get a refund within 90 days of purchase. We also give 500 rupees store credit for every return.",
+    "in-between": "Refunds are processed within 7 business days, and our support team replies quickly on chat.",
+    "contradiction": "Digital downloads are refundable after the download link is used.",
+    "off-topic": "Our office is open on Sundays and the cafeteria serves free lunch.",
+}
+
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,12 +67,39 @@ PAGE = """<!doctype html>
   .meta {{ color:#475569; font-size:.9rem; line-height:1.55; }}
   .meta b {{ color:#0f172a; }}
   code {{ background:#f1f5f9; padding:2px 6px; border-radius:6px; }}
+  
+  .topbar {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; }}
+  .brand {{ font-weight:800; color:#0c4a6e; font-size:1.05rem; }}
+  .brand span {{ color:#0284c7; }}
+  .nav a {{ color:#0369a1; text-decoration:none; font-weight:600; margin-left:16px; font-size:.92rem; }}
+  .hero {{ background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border:1px solid #bae6fd;
+          border-radius:18px; padding:28px; margin-bottom:20px; }}
+  .hero h1 {{ margin:0 0 10px; }}
+  .stats {{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0; }}
+  @media (max-width:720px) {{ .stats {{ grid-template-columns:repeat(2,1fr); }} }}
+  .stat {{ background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px; text-align:center; }}
+  .stat b {{ display:block; font-size:1.35rem; color:#0c4a6e; }}
+  .stat span {{ color:#64748b; font-size:.82rem; }}
+  .samples {{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }}
+  .samples a {{ background:#fff; border:1px solid #7dd3fc; color:#0369a1; text-decoration:none;
+               padding:7px 14px; border-radius:999px; font-weight:600; font-size:.88rem; }}
+  .samples a:hover {{ background:#e0f2fe; }}
+  .bar {{ height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:10px; }}
+  .bar i {{ display:block; height:100%; background:#0284c7; }}
   footer {{ margin-top:40px; color:#64748b; font-size:.85rem; }}
 </style></head><body><div class="wrap">
-<h1>Grounded or not</h1>
+<div class="topbar"><div class="brand">Grounded<span>OrNot</span></div>
+<div class="nav"><a href="https://github.com/venkatanarayana15/Grounded">GitHub</a><a href="/health">Health</a></div></div>
+<div class="hero"><h1>Grounded or not</h1>
 <p class="sub">A support AI answers customers from a policy document — but sometimes adds
 things the document never said. This checker takes the <b>reference document</b> and the
 <b>AI answer</b>, and verdicts every claim against the reference only.</p>
+<div class="stats">
+  <div class="stat"><b>3</b><span>verdict types</span></div>
+  <div class="stat"><b>5</b><span>example cases</span></div>
+  <div class="stat"><b>10/10</b><span>labelled eval cases</span></div>
+  <div class="stat"><b>₹0</b><span>no paid API</span></div>
+</div></div>
 
 <div class="panel"><b>Workflow</b>
   <div class="steps" style="margin-top:10px">
@@ -85,6 +121,14 @@ things the document never said. This checker takes the <b>reference document</b>
   </ul>
 </div>
 
+<div class="panel"><b>Try an example case</b>
+  <div class="samples">
+    <a href="/?sample=supported">Supported</a><a href="/?sample=unsupported">Unsupported</a>
+    <a href="/?sample=in-between">In-between</a><a href="/?sample=contradiction">Contradiction</a>
+    <a href="/?sample=off-topic">Off-topic</a>
+  </div>
+  <p class="sub" style="margin:8px 0 0">Loads the case below — then press Check claims.</p>
+</div>
 <form method="post">
   <div class="grid">
     <div><label for="reference">1 · Reference document</label>
@@ -106,6 +150,7 @@ def render_cards(verdicts) -> str:
             f'<div class="card"><span class="badge {v.verdict}">{v.verdict}</span>'
             f'<span class="score">score {v.score:.2f}</span>'
             f'<p class="claim">{html.escape(v.claim)}</p>'
+            f'<div class="bar"><i style="width:{int(v.score*100)}%"></i></div>'
             f'<p class="meta"><b>Reason:</b> {html.escape(v.reason)}<br>'
             f'<b>Evidence:</b> {html.escape(v.evidence or "—")}</p></div>'
         )
@@ -115,6 +160,9 @@ def render_cards(verdicts) -> str:
 @app.route("/", methods=["GET", "POST"])
 def index():
     reference, answer, cards, omitted = EXAMPLE_REFERENCE, EXAMPLE_ANSWER, "", ""
+    sample = request.args.get("sample")
+    if sample in SAMPLES:
+        answer = SAMPLES[sample]
     if request.method == "POST":
         reference = request.form.get("reference", "")
         answer = request.form.get("answer", "")
