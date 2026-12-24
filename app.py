@@ -4,7 +4,7 @@ import os
 
 from flask import Flask, jsonify, request
 
-from checker import check
+from checker import check, omitted_facts, summarize
 
 app = Flask(__name__)
 
@@ -58,6 +58,7 @@ PAGE = """<!doctype html>
 <p class="sub">Paste a reference / policy document and an AI answer.
 Each claim in the answer gets a verdict — supported, needs-a-closer-look, or unsupported —
 with evidence from the reference. Deterministic, no paid API.</p>
+<p class="sub"><b>Workflow:</b> 1) Paste policy &nbsp;→&nbsp; 2) Paste AI answer &nbsp;→&nbsp; 3) Check claims &nbsp;→&nbsp; 4) Review flagged claims &amp; omitted facts</p>
 <form method="post">
   <div class="grid">
     <div><label for="reference">Reference document</label>
@@ -67,7 +68,7 @@ with evidence from the reference. Deterministic, no paid API.</p>
   </div>
   <button type="submit">Check claims</button>
 </form>
-<div class="results">{cards}</div>
+<div class="results">{cards}</div>{omitted}
 <footer>Built for the ID8NXT take-home. CLI: <code>python checker.py examples/reference.txt examples/answer_supported.txt</code></footer>
 </div></body></html>"""
 
@@ -87,13 +88,23 @@ def render_cards(verdicts) -> str:
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    reference, answer, cards = EXAMPLE_REFERENCE, EXAMPLE_ANSWER, ""
+    reference, answer, cards, omitted = EXAMPLE_REFERENCE, EXAMPLE_ANSWER, "", ""
     if request.method == "POST":
         reference = request.form.get("reference", "")
         answer = request.form.get("answer", "")
-        cards = render_cards(check(reference, answer))
+        verdicts = check(reference, answer)
+        counts = summarize(verdicts)
+        cards = (
+            f'<div class="card"><b>Summary:</b> {counts["SUPPORTED"]} supported · '
+            f'{counts["NEEDS_A_CLOSER_LOOK"]} needs a closer look · '
+            f'{counts["UNSUPPORTED"]} unsupported</div>'
+        ) + render_cards(verdicts)
+        facts = omitted_facts(reference, answer)
+        if facts:
+            items = "".join(f"<li>{html.escape(f)}</li>" for f in facts)
+            omitted = f'<div class="card" style="margin-top:12px"><b>Possibly omitted reference facts</b><ul>{items}</ul></div>'
     return PAGE.format(
-        reference=html.escape(reference), answer=html.escape(answer), cards=cards
+        reference=html.escape(reference), answer=html.escape(answer), cards=cards, omitted=omitted
     )
 
 
@@ -101,7 +112,7 @@ def index():
 def api_check():
     data = request.get_json(force=True)
     verdicts = check(data.get("reference", ""), data.get("answer", ""))
-    return jsonify([v.__dict__ for v in verdicts])
+    return jsonify({"summary": summarize(verdicts), "claims": [v.__dict__ for v in verdicts], "omitted_facts": omitted_facts(data.get("reference", ""), data.get("answer", ""))})
 
 
 @app.route("/health")

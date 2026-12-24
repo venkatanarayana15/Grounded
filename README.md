@@ -56,3 +56,18 @@ in-between (true refund timing plus an invented support claim).
 - Negation handling is a flag, not real contradiction detection.
 - Does not yet flag omitted required facts from the reference.
 - Claim splitting is sentence-based; compound claims should be split finer.
+
+## Workflow & accuracy
+
+Workflow: paste policy → paste AI answer → check claims → review flagged
+claims and possibly omitted reference facts. The UI and CLI both show a
+summary count plus omitted-fact flags.
+
+Accuracy improvements: word stemming, small synonym map (get/receive,
+buy/purchase, broken/damaged), number-word normalisation (thirty = 30),
+number-mismatch detection, and contradiction detection via negation flips.
+
+Measure it: `python evaluate.py` runs 10 hand-labelled cases
+(supported / unsupported / needs-a-closer-look, including contradiction
+and off-topic) and reports accuracy. This is a small synthetic set, not a
+real-world accuracy claim.
