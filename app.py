@@ -32,10 +32,13 @@ PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grounded or not — claim checker</title>
+<meta name="description" content="Check whether an AI answer is grounded in a reference policy document, claim by claim.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%230284c7'/%3E%3Cpath d='M32 52l12 12 24-28' stroke='white' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   * {{ box-sizing: border-box; }}
+  :root {{ --ink:#0f172a; --muted:#475569; --brand:#0284c7; --brand-dark:#0c4a6e; --line:#e2e8f0; --bg:#f8fafc; }}
   body {{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-         background:#f8fafc; color:#0f172a; }}
+         background:var(--bg); color:var(--ink); }}
   .wrap {{ max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }}
   h1 {{ font-size: 2rem; margin: 0 0 8px; color:#0c4a6e; }}
   h2 {{ font-size:1.1rem; margin:28px 0 10px; color:#0c4a6e; }}
@@ -89,7 +92,12 @@ PAGE = """<!doctype html>
   footer {{ margin-top:40px; color:#64748b; font-size:.85rem; }}
 </style></head><body><div class="wrap">
 <div class="topbar"><div class="brand">Grounded<span>OrNot</span></div>
-<div class="nav"><a href="https://github.com/venkatanarayana15/Grounded">GitHub</a><a href="/health">Health</a></div></div>
+<div class="nav"><a href="https://github.com/venkatanarayana15/Grounded">GitHub</a><a href="/health">Health</a></div>
+<p class="sub" style="margin:14px 0 0">Verdicts:
+<span class="badge SUPPORTED">SUPPORTED</span>
+<span class="badge NEEDS_A_CLOSER_LOOK">NEEDS A CLOSER LOOK</span>
+<span class="badge UNSUPPORTED">UNSUPPORTED</span>
+· evidence for every claim · omitted facts flagged</p></div>
 <div class="hero"><h1>Grounded or not</h1>
 <p class="sub">A support AI answers customers from a policy document — but sometimes adds
 things the document never said. This checker takes the <b>reference document</b> and the
@@ -101,26 +109,6 @@ things the document never said. This checker takes the <b>reference document</b>
   <div class="stat"><b>₹0</b><span>no paid API</span></div>
 </div></div>
 
-<div class="panel"><b>Workflow</b>
-  <div class="steps" style="margin-top:10px">
-    <span class="step">1 · Paste policy</span><span class="step">2 · Paste AI answer</span>
-    <span class="step">3 · Check claims</span><span class="step">4 · Review flagged + omitted</span>
-  </div>
-</div>
-
-<div class="panel"><b>What this covers</b>
-  <ul>
-    <li>Per-claim verdict: <span class="badge SUPPORTED">SUPPORTED</span>
-        <span class="badge NEEDS_A_CLOSER_LOOK">NEEDS A CLOSER LOOK</span>
-        <span class="badge UNSUPPORTED">UNSUPPORTED</span></li>
-    <li>Evidence snippet from the reference for every claim</li>
-    <li>Three example cases: supported, unsupported, in-between (plus contradiction &amp; off-topic in the repo)</li>
-    <li>Tests: <code>python tests/test_checker.py</code> · Accuracy: <code>python evaluate.py</code> (10 labelled cases)</li>
-    <li>Stretch: possibly omitted reference facts, flagged below</li>
-    <li>Deterministic, no paid API · CLI: <code>python checker.py examples/reference.txt examples/answer_supported.txt</code></li>
-  </ul>
-</div>
-
 <div class="panel"><b>Try an example case</b>
   <div class="samples">
     <a href="/?sample=supported">Supported</a><a href="/?sample=unsupported">Unsupported</a>
@@ -129,14 +117,14 @@ things the document never said. This checker takes the <b>reference document</b>
   </div>
   <p class="sub" style="margin:8px 0 0">Loads the case below — then press Check claims.</p>
 </div>
-<form method="post">
+<form method="post" aria-label="Claim checker">
   <div class="grid">
     <div><label for="reference">1 · Reference document</label>
     <textarea id="reference" name="reference">{reference}</textarea></div>
     <div><label for="answer">2 · AI answer</label>
     <textarea id="answer" name="answer">{answer}</textarea></div>
   </div>
-  <button type="submit">3 · Check claims</button>
+  <button type="submit" aria-label="Check claims against reference">3 · Check claims</button>
 </form>
 <div class="results">{cards}</div>{omitted}
 <footer>Built for the ID8NXT take-home · <a href="https://github.com/venkatanarayana15/Grounded">GitHub repo</a></footer>
